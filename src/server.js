@@ -72,6 +72,12 @@ app.get('/job-review', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'job-review.html'));
 });
 
+// Manage users page
+app.use('/manage-users', express.static(path.join(__dirname, 'public')));
+app.get('/manage-users', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'manage-users.html'));
+});
+
 // Routes
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/jobs', jobRoutes);
