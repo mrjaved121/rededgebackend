@@ -9,7 +9,7 @@ const router = express.Router();
 router.get('/', auth, async (req, res) => {
   try {
     const { role, search } = req.query;
-    const filter = { isActive: true };
+    const filter = {};
     if (role) filter.role = role;
     if (search) {
       const safeSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

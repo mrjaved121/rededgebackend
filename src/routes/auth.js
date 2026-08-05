@@ -33,6 +33,16 @@ router.post(
         return res.status(409).json({ error: 'Email already registered' });
       }
 
+      if (role === 'admin') {
+        const adminExists = await User.exists({ role: 'admin' });
+        if (adminExists) {
+          return res.status(403).json({
+            error:
+              'Admin sign-up is only available for initial setup. Ask an existing administrator to create your account.',
+          });
+        }
+      }
+
       const user = await User.create({ name, email, password, role, phone });
 
       const token = jwt.sign(
