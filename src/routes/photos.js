@@ -1,4 +1,5 @@
 const express = require('express');
+const logger = require('../logger');
 const fs = require('fs');
 const Photo = require('../models/Photo');
 const Job = require('../models/Job');
@@ -81,7 +82,7 @@ router.post('/upload', auth, upload.single('file'), async (req, res) => {
       capturedAt: photo.capturedAt,
     });
   } catch (err) {
-    console.error(err);
+    logger.error(err.stack || err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -114,7 +115,7 @@ router.get('/', auth, async (req, res) => {
       })),
     });
   } catch (err) {
-    console.error(err);
+    logger.error(err.stack || err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -148,7 +149,7 @@ router.delete('/:id', auth, async (req, res) => {
     await Photo.findByIdAndDelete(req.params.id);
     res.json({ message: 'Photo deleted' });
   } catch (err) {
-    console.error(err);
+    logger.error(err.stack || err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });

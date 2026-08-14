@@ -5,6 +5,7 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const rateLimit = require('express-rate-limit');
 const fs = require('fs');
+const logger = require('./logger');
 
 const authRoutes = require('./routes/auth');
 const jobRoutes = require('./routes/jobs');
@@ -36,6 +37,14 @@ app.use(
 );
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+
+app.use((req, res, next) => {
+  const start = Date.now();
+  res.on('finish', () => {
+    logger.info(`${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - start}ms`);
+  });
+  next();
+});
 
 // Rate limiting — auth routes get a tighter limit
 const authLimiter = rateLimit({
@@ -78,6 +87,11 @@ app.get('/manage-users', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'manage-users.html'));
 });
 
+// Privacy policy — public, no login required
+app.get(['/privacy-policy', '/privacy-policy/'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'privacy-policy.html'));
+});
+
 // Routes
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/jobs', jobRoutes);
@@ -93,7 +107,7 @@ app.get('/api/v1/health', (req, res) => {
 
 // Error handler
 app.use((err, req, res, next) => {
-  console.error(err.stack);
+  logger.error(err.stack);
   res.status(err.status || 500).json({
     error: err.message || 'Internal server error',
   });
@@ -104,12 +118,12 @@ const PORT = process.env.PORT || 3000;
 mongoose
   .connect(process.env.MONGODB_URI)
   .then(() => {
-    console.log('MongoDB connected');
+    logger.info('MongoDB connected');
     app.listen(PORT, '0.0.0.0', () => {
-      console.log(`Red Edge API running on port ${PORT}`);
+      logger.info(`Red Edge API running on port ${PORT}`);
     });
   })
   .catch((err) => {
-    console.error('MongoDB connection error:', err);
+    logger.error('MongoDB connection error:', err);
     process.exit(1);
   });

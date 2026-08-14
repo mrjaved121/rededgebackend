@@ -1,4 +1,5 @@
 const express = require('express');
+const logger = require('../logger');
 const { body, validationResult } = require('express-validator');
 const SystemType = require('../models/SystemType');
 const { auth, adminOnly } = require('../middleware/auth');
@@ -17,7 +18,7 @@ router.get('/', auth, async (req, res) => {
       })),
     });
   } catch (err) {
-    console.error(err);
+    logger.error(err.stack || err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -51,7 +52,7 @@ router.post(
         createdAt: systemType.createdAt,
       });
     } catch (err) {
-      console.error(err);
+      logger.error(err.stack || err);
     res.status(500).json({ error: 'Internal server error' });
     }
   }
@@ -84,7 +85,7 @@ router.patch(
 
       res.json({ id: type._id, name: type.name, createdAt: type.createdAt });
     } catch (err) {
-      console.error(err);
+      logger.error(err.stack || err);
       res.status(500).json({ error: 'Internal server error' });
     }
   }
@@ -99,7 +100,7 @@ router.delete('/:id', auth, adminOnly, async (req, res) => {
     await SystemType.findByIdAndDelete(req.params.id);
     res.json({ message: 'System type deleted' });
   } catch (err) {
-    console.error(err);
+    logger.error(err.stack || err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });

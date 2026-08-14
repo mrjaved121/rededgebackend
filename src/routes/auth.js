@@ -1,4 +1,5 @@
 const express = require('express');
+const logger = require('../logger');
 const jwt = require('jsonwebtoken');
 const { body, validationResult } = require('express-validator');
 const User = require('../models/User');
@@ -62,7 +63,7 @@ router.post(
         },
       });
     } catch (err) {
-      console.error(err);
+      logger.error(err.stack || err);
       res.status(500).json({ error: 'Internal server error' });
     }
   }
@@ -115,7 +116,7 @@ router.post(
         },
       });
     } catch (err) {
-      console.error(err);
+      logger.error(err.stack || err);
       res.status(500).json({ error: 'Internal server error' });
     }
   }

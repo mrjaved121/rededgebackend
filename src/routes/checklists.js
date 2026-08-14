@@ -1,4 +1,5 @@
 const express = require('express');
+const logger = require('../logger');
 const { body, validationResult } = require('express-validator');
 const multer = require('multer');
 const ExcelJS = require('exceljs');
@@ -19,7 +20,7 @@ router.get('/', auth, async (req, res) => {
 
     res.json({ templates });
   } catch (err) {
-    console.error(err);
+    logger.error(err.stack || err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -66,7 +67,7 @@ router.get('/:systemType/export', auth, adminOnly, async (req, res) => {
     await workbook.xlsx.write(res);
     res.end();
   } catch (err) {
-    console.error(err);
+    logger.error(err.stack || err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -107,7 +108,7 @@ router.post('/:systemType/import', auth, adminOnly, upload.single('file'), async
 
     res.json({ message: `Updated ${steps.length} steps for "${template.name}"`, template });
   } catch (err) {
-    console.error(err);
+    logger.error(err.stack || err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -145,7 +146,7 @@ router.patch(
 
       res.json({ template, jobsUpdated: jobsResult.modifiedCount });
     } catch (err) {
-      console.error(err);
+      logger.error(err.stack || err);
       res.status(500).json({ error: 'Internal server error' });
     }
   }
@@ -164,7 +165,7 @@ router.get('/:systemType', auth, async (req, res) => {
 
     res.json(template);
   } catch (err) {
-    console.error(err);
+    logger.error(err.stack || err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -211,7 +212,7 @@ router.post(
 
       res.status(201).json(template);
     } catch (err) {
-      console.error(err);
+      logger.error(err.stack || err);
     res.status(500).json({ error: 'Internal server error' });
     }
   }
@@ -225,7 +226,7 @@ router.delete('/:systemType', auth, adminOnly, async (req, res) => {
     });
     res.json({ message: 'Template deleted' });
   } catch (err) {
-    console.error(err);
+    logger.error(err.stack || err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });

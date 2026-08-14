@@ -1,4 +1,5 @@
 const express = require('express');
+const logger = require('../logger');
 const { body, validationResult } = require('express-validator');
 const Job = require('../models/Job');
 const ChecklistTemplate = require('../models/ChecklistTemplate');
@@ -83,7 +84,7 @@ router.get('/', auth, async (req, res) => {
       },
     });
   } catch (err) {
-    console.error(err);
+    logger.error(err.stack || err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -100,7 +101,7 @@ router.get('/:id', auth, async (req, res) => {
 
     res.json(formatJob(job));
   } catch (err) {
-    console.error(err);
+    logger.error(err.stack || err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -189,7 +190,7 @@ router.post(
 
       res.status(201).json(formatJob(populated));
     } catch (err) {
-      console.error(err);
+      logger.error(err.stack || err);
     res.status(500).json({ error: 'Internal server error' });
     }
   }
@@ -258,7 +259,7 @@ router.put('/:id', auth, async (req, res) => {
 
     res.json(formatJob(populated));
   } catch (err) {
-    console.error(err);
+    logger.error(err.stack || err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -289,7 +290,7 @@ router.delete('/:id', auth, async (req, res) => {
     await Job.findByIdAndDelete(req.params.id);
     res.json({ message: 'Job deleted' });
   } catch (err) {
-    console.error(err);
+    logger.error(err.stack || err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -311,7 +312,7 @@ router.patch('/:id/status', auth, async (req, res) => {
 
     res.json(formatJob(populated));
   } catch (err) {
-    console.error(err);
+    logger.error(err.stack || err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -361,7 +362,7 @@ router.patch('/:id/steps/:stepIndex', auth, async (req, res) => {
 
     res.json(formatJob(populated));
   } catch (err) {
-    console.error(err);
+    logger.error(err.stack || err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });

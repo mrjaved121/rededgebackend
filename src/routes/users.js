@@ -1,4 +1,5 @@
 const express = require('express');
+const logger = require('../logger');
 const { body, validationResult } = require('express-validator');
 const User = require('../models/User');
 const { auth, adminOnly } = require('../middleware/auth');
@@ -34,7 +35,7 @@ router.get('/', auth, async (req, res) => {
       })),
     });
   } catch (err) {
-    console.error(err);
+    logger.error(err.stack || err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -55,7 +56,7 @@ router.get('/installers', auth, async (req, res) => {
       })),
     });
   } catch (err) {
-    console.error(err);
+    logger.error(err.stack || err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -102,7 +103,7 @@ router.post(
         phone: user.phone,
       });
     } catch (err) {
-      console.error(err);
+      logger.error(err.stack || err);
     res.status(500).json({ error: 'Internal server error' });
     }
   }
@@ -131,7 +132,7 @@ router.put('/:id', auth, adminOnly, async (req, res) => {
       isActive: user.isActive,
     });
   } catch (err) {
-    console.error(err);
+    logger.error(err.stack || err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -147,7 +148,7 @@ router.delete('/:id', auth, adminOnly, async (req, res) => {
 
     res.json({ message: 'User deactivated' });
   } catch (err) {
-    console.error(err);
+    logger.error(err.stack || err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
